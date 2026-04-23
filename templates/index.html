@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Barbie Stylist</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<h1>Barbie Outfit Stylist</h1>
+
+<select id="theme">
+    <option value="casual">Casual</option>
+    <option value="streetwear">Streetwear</option>
+    <option value="formal">Formal</option>
+    <option value="sporty">Sporty</option>
+    <option value="party">Party</option>
+    <option value="beach">Beach</option>
+    <option value="winter">Winter</option>
+    <option value="minimalist">Minimalist</option>
+    <option value="vintage">Vintage</option>
+    <option value="smart_casual">Smart Casual</option>
+    <option value="date">Date</option>
+    <option value="college">College</option>
+    <option value="ethnic">Ethnic</option>
+    <option value="luxury">Luxury</option>
+    <option value="airport">Airport</option>
+</select>
+
+<button onclick="getOutfit()">Dress Me</button>
+
+<h2 id="themeTitle"></h2>
+<h3 id="score"></h3>
+<p id="suggestion"></p>
+
+<div id="outfit"></div>
+
+<script>
+function card(item) {
+    return `
+        <div class="card">
+            <span class="color">${item.color}</span>
+            <p>${item.name}</p>
+        </div>
+    `;
+}
+
+function getOutfit() {
+    const theme = document.getElementById("theme").value;
+
+    fetch('/get_outfit', {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({theme: theme})
+    })
+    .then(res => res.json())
+    .then(data => {
+        let html = "";
+
+        html += card(data.top);
+        html += card(data.bottom);
+        html += card(data.shoes);
+
+        data.accessories.forEach(a => html += card(a));
+
+        document.getElementById("outfit").innerHTML = html;
+        document.getElementById("themeTitle").innerText = "Theme: " + data.theme;
+        document.getElementById("score").innerText = "Drip Score: " + data.score + "/10";
+        document.getElementById("suggestion").innerText = data.suggestion;
+    });
+}
+</script>
+
+</body>
+</html>
